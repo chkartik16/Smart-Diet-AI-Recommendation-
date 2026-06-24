@@ -1,0 +1,631 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": 14,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Hp771-KPsEKT",
+        "outputId": "42842ad7-4afd-4a6a-db1d-a9b9334e2036"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: pandas in /usr/local/lib/python3.12/dist-packages (2.2.2)\n",
+            "Requirement already satisfied: numpy in /usr/local/lib/python3.12/dist-packages (2.0.2)\n",
+            "Requirement already satisfied: scikit-learn in /usr/local/lib/python3.12/dist-packages (1.6.1)\n",
+            "Requirement already satisfied: python-dateutil>=2.8.2 in /usr/local/lib/python3.12/dist-packages (from pandas) (2.9.0.post0)\n",
+            "Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.12/dist-packages (from pandas) (2025.2)\n",
+            "Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.12/dist-packages (from pandas) (2025.3)\n",
+            "Requirement already satisfied: scipy>=1.6.0 in /usr/local/lib/python3.12/dist-packages (from scikit-learn) (1.16.3)\n",
+            "Requirement already satisfied: joblib>=1.2.0 in /usr/local/lib/python3.12/dist-packages (from scikit-learn) (1.5.3)\n",
+            "Requirement already satisfied: threadpoolctl>=3.1.0 in /usr/local/lib/python3.12/dist-packages (from scikit-learn) (3.6.0)\n",
+            "Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.12/dist-packages (from python-dateutil>=2.8.2->pandas) (1.17.0)\n"
+          ]
+        }
+      ],
+      "source": [
+        "pip install pandas numpy scikit-learn\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "\n",
+        "# Load food dataset (download from Kaggle as in your PPT)\n",
+        "data = pd.read_csv(\"Food_nutrition.csv\")\n",
+        "\n",
+        "print(data.head())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "xecHUX4osPsO",
+        "outputId": "779b913a-3d7e-41af-ae91-439268af431f"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "   Unnamed: 0                               name  cook_time_minutes country  \\\n",
+            "0           0           Tomato And Anchovy Pasta                0.0      US   \n",
+            "1           1            Blueberry Cream Muffins                NaN      US   \n",
+            "2           2  One-Pot Lemon Garlic Shrimp Pasta               15.0      US   \n",
+            "3           3      One-Pot Garlic Parmesan Pasta               24.0      US   \n",
+            "4           4                 Chocolate Mug Cake                2.0      ZZ   \n",
+            "\n",
+            "   user_ratings                                        description  fiber  \\\n",
+            "0      0.882096  Savor the bold flavors of this Tomato and Anch...     19   \n",
+            "1      0.960000                                                NaN      0   \n",
+            "2      0.980133  This easy 30-minute pasta recipe transforms in...      4   \n",
+            "3      0.953330  One pot. Garlic. Parmesan. Pasta. Need we say ...      1   \n",
+            "4      0.896829  Indulge in a rich and decadent chocolate hazel...      4   \n",
+            "\n",
+            "   protein  fat  calories  sugar  carbohydrates  \n",
+            "0       24   22       755      9            109  \n",
+            "1        4   13       264     13             32  \n",
+            "2       38   37       678      2             49  \n",
+            "3       13   10       334      6             49  \n",
+            "4        8   20       500     36             72  \n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "data.info()\n",
+        "data.describe()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 688
+        },
+        "id": "KCPC9j-EvsKw",
+        "outputId": "83a8bea6-63c7-41c7-ee34-3e8910cb87da"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "RangeIndex: 38 entries, 0 to 37\n",
+            "Data columns (total 12 columns):\n",
+            " #   Column             Non-Null Count  Dtype  \n",
+            "---  ------             --------------  -----  \n",
+            " 0   Unnamed: 0         38 non-null     int64  \n",
+            " 1   name               38 non-null     object \n",
+            " 2   cook_time_minutes  14 non-null     float64\n",
+            " 3   country            38 non-null     object \n",
+            " 4   user_ratings       38 non-null     float64\n",
+            " 5   description        37 non-null     object \n",
+            " 6   fiber              38 non-null     int64  \n",
+            " 7   protein            38 non-null     int64  \n",
+            " 8   fat                38 non-null     int64  \n",
+            " 9   calories           38 non-null     int64  \n",
+            " 10  sugar              38 non-null     int64  \n",
+            " 11  carbohydrates      38 non-null     int64  \n",
+            "dtypes: float64(2), int64(7), object(3)\n",
+            "memory usage: 3.7+ KB\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "       Unnamed: 0  cook_time_minutes  user_ratings      fiber    protein  \\\n",
+              "count   38.000000          14.000000     38.000000  38.000000  38.000000   \n",
+              "mean    18.500000          11.928571      0.916684   5.131579  26.947368   \n",
+              "std     11.113055           8.297027      0.112401   7.874595  21.049424   \n",
+              "min      0.000000           0.000000      0.302817   0.000000   0.000000   \n",
+              "25%      9.250000          10.000000      0.898163   1.000000   8.000000   \n",
+              "50%     18.500000          12.000000      0.952290   2.500000  23.500000   \n",
+              "75%     27.750000          15.000000      0.969660   4.750000  38.750000   \n",
+              "max     37.000000          30.000000      0.983518  35.000000  82.000000   \n",
+              "\n",
+              "             fat     calories      sugar  carbohydrates  \n",
+              "count  38.000000    38.000000  38.000000      38.000000  \n",
+              "mean   26.052632   568.184211  11.657895      55.342105  \n",
+              "std    20.763725   383.034319  11.461513      52.303830  \n",
+              "min     0.000000    43.000000   0.000000       2.000000  \n",
+              "25%    10.000000   299.500000   4.250000      29.250000  \n",
+              "50%    21.500000   475.000000   9.000000      44.000000  \n",
+              "75%    37.750000   748.500000  13.000000      71.750000  \n",
+              "max    81.000000  1897.000000  57.000000     312.000000  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-e0e58a31-4bc0-4656-9b02-dbf0e85e7b94\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>Unnamed: 0</th>\n",
+              "      <th>cook_time_minutes</th>\n",
+              "      <th>user_ratings</th>\n",
+              "      <th>fiber</th>\n",
+              "      <th>protein</th>\n",
+              "      <th>fat</th>\n",
+              "      <th>calories</th>\n",
+              "      <th>sugar</th>\n",
+              "      <th>carbohydrates</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>count</th>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>14.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>mean</th>\n",
+              "      <td>18.500000</td>\n",
+              "      <td>11.928571</td>\n",
+              "      <td>0.916684</td>\n",
+              "      <td>5.131579</td>\n",
+              "      <td>26.947368</td>\n",
+              "      <td>26.052632</td>\n",
+              "      <td>568.184211</td>\n",
+              "      <td>11.657895</td>\n",
+              "      <td>55.342105</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>std</th>\n",
+              "      <td>11.113055</td>\n",
+              "      <td>8.297027</td>\n",
+              "      <td>0.112401</td>\n",
+              "      <td>7.874595</td>\n",
+              "      <td>21.049424</td>\n",
+              "      <td>20.763725</td>\n",
+              "      <td>383.034319</td>\n",
+              "      <td>11.461513</td>\n",
+              "      <td>52.303830</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>min</th>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>0.302817</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>43.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>2.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>25%</th>\n",
+              "      <td>9.250000</td>\n",
+              "      <td>10.000000</td>\n",
+              "      <td>0.898163</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>8.000000</td>\n",
+              "      <td>10.000000</td>\n",
+              "      <td>299.500000</td>\n",
+              "      <td>4.250000</td>\n",
+              "      <td>29.250000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>50%</th>\n",
+              "      <td>18.500000</td>\n",
+              "      <td>12.000000</td>\n",
+              "      <td>0.952290</td>\n",
+              "      <td>2.500000</td>\n",
+              "      <td>23.500000</td>\n",
+              "      <td>21.500000</td>\n",
+              "      <td>475.000000</td>\n",
+              "      <td>9.000000</td>\n",
+              "      <td>44.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>75%</th>\n",
+              "      <td>27.750000</td>\n",
+              "      <td>15.000000</td>\n",
+              "      <td>0.969660</td>\n",
+              "      <td>4.750000</td>\n",
+              "      <td>38.750000</td>\n",
+              "      <td>37.750000</td>\n",
+              "      <td>748.500000</td>\n",
+              "      <td>13.000000</td>\n",
+              "      <td>71.750000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>max</th>\n",
+              "      <td>37.000000</td>\n",
+              "      <td>30.000000</td>\n",
+              "      <td>0.983518</td>\n",
+              "      <td>35.000000</td>\n",
+              "      <td>82.000000</td>\n",
+              "      <td>81.000000</td>\n",
+              "      <td>1897.000000</td>\n",
+              "      <td>57.000000</td>\n",
+              "      <td>312.000000</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-e0e58a31-4bc0-4656-9b02-dbf0e85e7b94')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-e0e58a31-4bc0-4656-9b02-dbf0e85e7b94 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-e0e58a31-4bc0-4656-9b02-dbf0e85e7b94');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"data\",\n  \"rows\": 8,\n  \"fields\": [\n    {\n      \"column\": \"Unnamed: 0\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 13.480680286416876,\n        \"min\": 0.0,\n        \"max\": 38.0,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          38.0,\n          18.5,\n          27.75\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"cook_time_minutes\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 8.41175835197273,\n        \"min\": 0.0,\n        \"max\": 30.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          11.928571428571429,\n          12.0,\n          14.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"user_ratings\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 13.1799710889715,\n        \"min\": 0.11240101827698949,\n        \"max\": 38.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          0.9166841578947367,\n          0.9522895,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"fiber\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 15.476371659354083,\n        \"min\": 0.0,\n        \"max\": 38.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          5.131578947368421,\n          2.5,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"protein\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 24.956704393361047,\n        \"min\": 0.0,\n        \"max\": 82.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          26.94736842105263,\n          23.5,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"fat\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 24.480780749428785,\n        \"min\": 0.0,\n        \"max\": 81.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          26.05263157894737,\n          21.5,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"calories\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 593.9272270618134,\n        \"min\": 38.0,\n        \"max\": 1897.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          568.1842105263158,\n          475.0,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"sugar\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 19.357610351283988,\n        \"min\": 0.0,\n        \"max\": 57.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          11.657894736842104,\n          9.0,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"carbohydrates\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 97.70982980100732,\n        \"min\": 2.0,\n        \"max\": 312.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          55.3421052631579,\n          44.0,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 7
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "age = int(input(\"Enter Age: \"))\n",
+        "weight = float(input(\"Enter Weight (kg): \"))\n",
+        "height = float(input(\"Enter Height (cm): \"))\n",
+        "activity = int(input(\"Activity Level (1-5): \"))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "v8d-JMPwv3MJ",
+        "outputId": "ab95802a-cbff-482f-93aa-271ab8c5dd25"
+      },
+      "execution_count": 8,
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Enter Age: 40\n",
+            "Enter Weight (kg): 70\n",
+            "Enter Height (cm): 180\n",
+            "Activity Level (1-5): 3\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "height_m = height / 100\n",
+        "bmi = weight / (height_m ** 2)\n",
+        "\n",
+        "print(\"Your BMI is:\", bmi)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "pXnQClwAwM6M",
+        "outputId": "3fe9f280-c8e3-4f27-d61e-5ec0de900171"
+      },
+      "execution_count": 9,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Your BMI is: 21.604938271604937\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "calories = 10 * weight + 6.25 * height - 5 * age + 5\n",
+        "calories = calories * activity\n",
+        "\n",
+        "print(\"Daily Calories Needed:\", calories)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "vbgP8abzwTgm",
+        "outputId": "aa68170d-7a7a-4bbd-ea58-36dff99c77e1"
+      },
+      "execution_count": 10,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Daily Calories Needed: 4890.0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Remove missing values\n",
+        "data = data.dropna()\n",
+        "\n",
+        "# Normalize column names (optional)\n",
+        "data.columns = data.columns.str.strip()"
+      ],
+      "metadata": {
+        "id": "fygM-lc2wiVa"
+      },
+      "execution_count": 11,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Select foods with moderate calories\n",
+        "recommended_food = data[data['calories'] < (calories / 3)]\n",
+        "\n",
+        "print(recommended_food[['name', 'calories']].head(10))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "0pT77j_eymGF",
+        "outputId": "b2f75cd4-7dad-44e1-df01-d59e150ed5e3"
+      },
+      "execution_count": 18,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "                                 name  calories\n",
+            "0            Tomato And Anchovy Pasta       755\n",
+            "2   One-Pot Lemon Garlic Shrimp Pasta       678\n",
+            "3       One-Pot Garlic Parmesan Pasta       334\n",
+            "4                  Chocolate Mug Cake       500\n",
+            "5       3-Ingredient Teriyaki Chicken       366\n",
+            "7         Garlic Shrimp Bacon Alfredo      1147\n",
+            "8                  Creamy Cajun Pasta       887\n",
+            "9          Creamy Chicken Penne Pasta       703\n",
+            "10        Easy One-Pot Mac ‘n’ Cheese       865\n",
+            "11          Jacket Potato: The Pizazz       105\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.linear_model import LinearRegression\n",
+        "\n",
+        "X = data[['protein', 'carbohydrates', 'fat']]\n",
+        "y = data['calories']\n",
+        "\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)\n",
+        "\n",
+        "model = LinearRegression()\n",
+        "model.fit(X_train, y_train)\n",
+        "\n",
+        "print(\"Model Trained Successfully\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "VJYM8a-M0MEN",
+        "outputId": "69c9cc00-8b4f-477b-b269-42fb2de6ba8d"
+      },
+      "execution_count": 26,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Model Trained Successfully\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "sample = [[20, 50, 10]]  # Example: protein, carbs, fats\n",
+        "predicted_calories = model.predict(sample)\n",
+        "\n",
+        "print(\"Predicted Calories:\", predicted_calories)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "4if9laaq0-l9",
+        "outputId": "66f08078-0fe3-45b0-8e88-59bee9972048"
+      },
+      "execution_count": 27,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Predicted Calories: [381.73170377]\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/usr/local/lib/python3.12/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LinearRegression was fitted with feature names\n",
+            "  warnings.warn(\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def diet_plan(calories):\n",
+        "    breakfast = data.sample(1)\n",
+        "    lunch = data.sample(1)\n",
+        "    dinner = data.sample(1)\n",
+        "\n",
+        "    return breakfast, lunch, dinner\n",
+        "\n",
+        "b, l, d = diet_plan(calories)\n",
+        "\n",
+        "print(\"Breakfast:\\n\", b[['name', 'calories']])\n",
+        "print(\"\\nLunch:\\n\", l[['name', 'calories']])\n",
+        "print(\"\\nDinner:\\n\", d[['name', 'calories']])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "zjk2flNf1Cs7",
+        "outputId": "ab95199f-8d7c-4296-a3c0-116e46567162"
+      },
+      "execution_count": 28,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Breakfast:\n",
+            "                                            name  calories\n",
+            "26  Weekday Meal-prep Chicken Teriyaki Stir-fry       404\n",
+            "\n",
+            "Lunch:\n",
+            "                           name  calories\n",
+            "7  Garlic Shrimp Bacon Alfredo      1147\n",
+            "\n",
+            "Dinner:\n",
+            "                            name  calories\n",
+            "10  Easy One-Pot Mac ‘n’ Cheese       865\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
